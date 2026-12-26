@@ -1,0 +1,74 @@
+# The rules for this knowledge base. tools/kb.py reads this file.
+# After you change it, run: python3 tools/kb.py syntax
+name = "{name}"
+profile = "codebase"
+purpose = """{purpose}"""
+# Text added to the end of SYNTAX.md, for rules that belong to this knowledge base only.
+local_rules = ""
+notes_dir = "notes"
+entry = "start-here"
+max_lines = 120
+# Extra front matter lines any note may carry, after tags. A note with "covers: [path, path]"
+# gets a warning when those files changed in git after the note was last updated, so a note
+# that has fallen behind the code is found.
+extra_keys = ["covers"]
+
+[tags]
+min = 2
+max = 5
+
+# Each of these is error, warn or off.
+[links]
+links_out = "error"
+orphans = "error"
+unreachable = "error"
+
+[style]
+dashes = "error"
+banned_words = [
+  "delve", "tapestry", "leverage", "leveraging", "robust", "seamless", "pivotal", "intricate",
+  "multifaceted", "cutting-edge", "groundbreaking", "revolutionary", "transformative", "foster",
+  "harness", "navigate", "underscore", "testament", "realm", "utilize", "empower", "optimize",
+  "comprehensive", "moreover", "furthermore", "consequently", "hence", "remarkable",
+  "unprecedented", "invaluable", "noteworthy", "paramount", "myriad", "plethora", "spearhead",
+  "orchestrate",
+]
+
+[secrets]
+scan = true
+
+# push: commit and push. commit: commit only. off: the tool never commits.
+[git]
+mode = "commit"
+
+# One table per note type. sections are the required ## headings. keys are extra front matter
+# lines the type must have. review_days makes the linter warn when a current note is older.
+[types.index]
+description = "a hub that lists and explains a group of notes. It is an entry point."
+hub = true
+
+[types.overview]
+description = "how one area of the system fits together, and where to read next."
+sections = ["Related"]
+
+[types.component]
+description = "one module, service or package: what it is for, how it is used, where its code is."
+sections = ["Related"]
+keys = ["covers"]
+
+[types.decision]
+description = "a choice that shaped the code: the situation, what was chosen, what follows from it."
+sections = ["Context", "Decision", "Consequences", "Related"]
+
+[types.howto]
+description = "how to do one development task, with steps and a way to check it worked."
+sections = ["Steps", "Check", "Related"]
+
+[types.runbook]
+description = "a procedure for the running system, with steps and a way to check it worked."
+sections = ["Steps", "Check", "Related"]
+review_days = 365
+
+[types.reference]
+description = "a fact, a convention or a term the team uses, stated once."
+sections = ["Related"]

@@ -1,0 +1,73 @@
+# The rules for this knowledge base. tools/kb.py reads this file.
+# After you change it, run: python3 tools/kb.py syntax
+name = "{name}"
+profile = "manual"
+purpose = """{purpose}"""
+# Text added to the end of SYNTAX.md, for rules that belong to this knowledge base only.
+local_rules = ""
+notes_dir = "notes"
+entry = "start-here"
+max_lines = 150
+# Extra front matter lines any note may carry, after tags.
+extra_keys = []
+
+[tags]
+min = 2
+max = 5
+
+# Each of these is error, warn or off.
+[links]
+links_out = "error"
+orphans = "error"
+unreachable = "error"
+
+[style]
+dashes = "error"
+banned_words = [
+  "delve", "tapestry", "leverage", "leveraging", "robust", "seamless", "pivotal", "intricate",
+  "multifaceted", "cutting-edge", "groundbreaking", "revolutionary", "transformative", "foster",
+  "harness", "navigate", "underscore", "testament", "realm", "utilize", "empower", "optimize",
+  "comprehensive", "moreover", "furthermore", "consequently", "hence", "remarkable",
+  "unprecedented", "invaluable", "noteworthy", "paramount", "myriad", "plethora", "spearhead",
+  "orchestrate",
+]
+
+[secrets]
+scan = true
+
+# push: commit and push. commit: commit only. off: the tool never commits.
+[git]
+mode = "commit"
+
+# One table per note type. sections are the required ## headings. keys are extra front matter
+# lines the type must have. review_days makes the linter warn when a current note is older.
+[types.index]
+description = "a hub that lists and explains a group of notes. It is an entry point."
+hub = true
+
+[types.equipment]
+description = "one machine, system or assembly: what it is, where it is, and its key numbers."
+sections = ["Specifications", "Related"]
+
+[types.procedure]
+description = "one job done on the equipment, written so it can be followed with the tools in hand."
+sections = ["Safety", "Tools and parts", "Steps", "Check", "Related"]
+review_days = 730
+
+[types.schedule]
+description = "what is due, and how often, by time or by use."
+sections = ["Intervals", "Related"]
+review_days = 365
+
+[types.troubleshooting]
+description = "one fault: what you see, what causes it, and how to fix it."
+sections = ["Symptoms", "Causes", "Fix", "Related"]
+
+[types.part]
+description = "one part, fluid or consumable: its number, what it fits, and where to get it."
+sections = ["Related"]
+review_days = 730
+
+[types.record]
+description = "one job that was done: the date, the reading or mileage, what was found."
+sections = ["Related"]

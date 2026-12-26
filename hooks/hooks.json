@@ -1,0 +1,20 @@
+{
+  "description": "Tell the session about a knowledge base in the project, and lint a note right after it is edited.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py\"", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/after_edit.py\"", "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}

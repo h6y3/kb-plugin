@@ -1,0 +1,67 @@
+# The rules for this knowledge base. tools/kb.py reads this file.
+# After you change it, run: python3 tools/kb.py syntax
+name = "{name}"
+profile = "general"
+purpose = """{purpose}"""
+# Text added to the end of SYNTAX.md, for rules that belong to this knowledge base only.
+local_rules = ""
+notes_dir = "notes"
+entry = "start-here"
+max_lines = 120
+# Extra front matter lines any note may carry, after tags.
+extra_keys = []
+
+[tags]
+min = 2
+max = 5
+
+# Each of these is error, warn or off.
+[links]
+links_out = "error"
+orphans = "error"
+unreachable = "error"
+
+[style]
+dashes = "error"
+banned_words = [
+  "delve", "tapestry", "leverage", "leveraging", "robust", "seamless", "pivotal", "intricate",
+  "multifaceted", "cutting-edge", "groundbreaking", "revolutionary", "transformative", "foster",
+  "harness", "navigate", "underscore", "testament", "realm", "utilize", "empower", "optimize",
+  "comprehensive", "moreover", "furthermore", "consequently", "hence", "remarkable",
+  "unprecedented", "invaluable", "noteworthy", "paramount", "myriad", "plethora", "spearhead",
+  "orchestrate",
+]
+
+[secrets]
+scan = true
+
+# push: commit and push. commit: commit only. off: the tool never commits.
+[git]
+mode = "commit"
+
+# One table per note type. sections are the required ## headings. keys are extra front matter
+# lines the type must have. review_days makes the linter warn when a current note is older.
+[types.index]
+description = "a hub that lists and explains a group of notes. It is an entry point."
+hub = true
+
+[types.fact]
+description = "one thing that is true, with how and when it was checked."
+sections = ["Related"]
+review_days = 365
+
+[types.concept]
+description = "an idea explained in your own words, so it can be understood without the source."
+sections = ["Related"]
+
+[types.howto]
+description = "how to do one thing, with steps and a way to check it worked."
+sections = ["Steps", "Check", "Related"]
+
+[types.decision]
+description = "why we chose something, what we rejected, how to undo it."
+sections = ["Why", "Undo", "Related"]
+
+[types.question]
+description = "something not known yet, why it matters, and what would settle it."
+sections = ["Related"]

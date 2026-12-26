@@ -1,0 +1,50 @@
+# The rules for this knowledge base. tools/kb.py reads this file.
+# After you change it, run: python3 tools/kb.py syntax
+name = "{name}"
+profile = "commonplace"
+purpose = """{purpose}"""
+# Text added to the end of SYNTAX.md, for rules that belong to this knowledge base only.
+local_rules = ""
+notes_dir = "notes"
+entry = "start-here"
+max_lines = 200
+# Extra front matter lines any note may carry, after tags.
+extra_keys = []
+
+[tags]
+min = 1
+max = 8
+
+# Each of these is error, warn or off.
+[links]
+links_out = "warn"
+orphans = "warn"
+unreachable = "off"
+
+[style]
+dashes = "off"
+banned_words = []
+
+[secrets]
+scan = true
+
+# push: commit and push. commit: commit only. off: the tool never commits.
+[git]
+mode = "commit"
+
+# One table per note type. sections are the required ## headings. keys are extra front matter
+# lines the type must have. review_days makes the linter warn when a current note is older.
+[types.index]
+description = "a theme. It gathers the quotes, ideas and sources that belong to it."
+hub = true
+
+[types.quote]
+description = "someone else's words, copied exactly, with where they came from."
+keys = ["source"]
+
+[types.idea]
+description = "your own thought, in your own words, and what prompted it."
+
+[types.source]
+description = "a book, article, talk or conversation, and what you took from it."
+keys = ["author"]

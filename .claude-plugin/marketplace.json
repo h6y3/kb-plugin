@@ -1,0 +1,11 @@
+{
+  "name": "kb-plugin",
+  "owner": { "name": "h6y3" },
+  "plugins": [
+    {
+      "name": "kb",
+      "source": "./",
+      "description": "Linked, linted Markdown knowledge bases that agents and people can both keep up."
+    }
+  ]
+}

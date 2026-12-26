@@ -1,0 +1,62 @@
+# The rules for this knowledge base. tools/kb.py reads this file.
+# After you change it, run: python3 tools/kb.py syntax
+name = "{name}"
+profile = "operations"
+purpose = """{purpose}"""
+# Text added to the end of SYNTAX.md, for rules that belong to this knowledge base only.
+local_rules = ""
+notes_dir = "notes"
+entry = "start-here"
+max_lines = 120
+# Extra front matter lines any note may carry, after tags.
+extra_keys = []
+
+[tags]
+min = 2
+max = 5
+
+# Each of these is error, warn or off.
+[links]
+links_out = "error"
+orphans = "error"
+unreachable = "error"
+
+[style]
+dashes = "error"
+banned_words = [
+  "delve", "tapestry", "leverage", "leveraging", "robust", "seamless", "pivotal", "intricate",
+  "multifaceted", "cutting-edge", "groundbreaking", "revolutionary", "transformative", "foster",
+  "harness", "navigate", "underscore", "testament", "realm", "utilize", "empower", "optimize",
+  "comprehensive", "moreover", "furthermore", "consequently", "hence", "remarkable",
+  "unprecedented", "invaluable", "noteworthy", "paramount", "myriad", "plethora", "spearhead",
+  "orchestrate",
+]
+
+[secrets]
+scan = true
+
+# push: commit and push. commit: commit only. off: the tool never commits.
+[git]
+mode = "push"
+
+# One table per note type. sections are the required ## headings. keys are extra front matter
+# lines the type must have. review_days makes the linter warn when a current note is older.
+[types.index]
+description = "a hub that lists and explains a group of notes. It is an entry point."
+hub = true
+
+[types.bootstrap]
+description = "what to do first on a new machine. Steps, in order."
+sections = ["Steps", "Check", "Related"]
+
+[types.reference]
+description = "a fact about how something is set up now."
+sections = ["Related"]
+
+[types.decision]
+description = "why we chose something, what we rejected, how to undo it."
+sections = ["Why", "Undo", "Related"]
+
+[types.runbook]
+description = "a procedure to repeat, with steps and a way to check it worked."
+sections = ["Steps", "Check", "Related"]

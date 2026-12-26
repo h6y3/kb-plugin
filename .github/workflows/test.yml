@@ -1,0 +1,27 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run the tests
+        run: python3 tests/test_kb.py
+      - name: Lint this repo's own knowledge base
+        run: python3 docs/kb/tools/kb.py lint
+      - name: Check the copy of the tool in docs/kb is current
+        run: cmp tool/kb.py docs/kb/tools/kb.py

@@ -1,0 +1,9 @@
+{
+  "name": "kb",
+  "description": "Linked, linted Markdown knowledge bases that agents and people can both keep up: general knowledge, maintenance manuals, codebase wikis and commonplace books.",
+  "author": { "name": "h6y3", "url": "https://github.com/h6y3" },
+  "homepage": "https://github.com/h6y3/kb-plugin",
+  "repository": "https://github.com/h6y3/kb-plugin",
+  "license": "MIT",
+  "keywords": ["knowledge-base", "notes", "wiki", "docs", "zettelkasten"]
+}
