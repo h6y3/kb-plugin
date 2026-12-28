@@ -7,7 +7,7 @@ Usage: python3 tools/kb.py [--kb DIR] <command>
   new TYPE ID TITLE [--tags a,b]    start a note with the right front matter and sections
   find [TEXT] [--type T] [--tag T] [--status S]
   links ID                          show what a note links to and what links to it
-  commit MESSAGE                    lint, then commit (and push if kb.toml says so)
+  commit MESSAGE [--dry-run]        lint, list the files, then commit (and push if kb.toml says so)
   agents                            point AGENTS.md and CLAUDE.md at this knowledge base
   init DIR --profile FILE [--name N] [--purpose P] [--no-agents]
 """
@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 HOME_URL = "https://github.com/h6y3/kb-plugin"
 BLOCK_START, BLOCK_END = "<!-- kb:start -->", "<!-- kb:end -->"
 
@@ -646,6 +646,18 @@ def cmd_links(kb, cfg, args):
     return 0
 
 
+def pending_files(kb):
+    """What a commit of this knowledge base would take, as (word, path from the top of the repo)."""
+    code, out = git(kb, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all", "--", ".")
+    if code != 0:
+        return code, out
+    files = []
+    for entry in filter(None, out.split("\0")):
+        state, path = entry.strip().split(None, 1)
+        files.append(("deleted" if "D" in state else "new" if state[0] in "?A" else "changed", path))
+    return 0, files
+
+
 def cmd_commit(kb, cfg, args):
     mode = cfg["git"]["mode"]
     if mode == "off":
@@ -658,6 +670,19 @@ def cmd_commit(kb, cfg, args):
     if run_lint(kb, cfg) != 0:
         print("lint errors; nothing committed")
         return 1
+    code, files = pending_files(kb)
+    if code != 0:
+        print(files)
+        return 1
+    if not files:
+        print("nothing to commit")
+        return 0
+    print("would commit:" if args.dry_run else "committing:")
+    for word, path in files:
+        print(f"  {word:<7}  {path}")
+    if args.dry_run:
+        print("dry run, nothing committed")
+        return 0
     git(kb, "add", "-A", "--", ".")
     if git(kb, "diff", "--cached", "--quiet", "--", ".")[0] == 0:
         print("nothing to commit")
@@ -803,7 +828,7 @@ def main(argv=None):
     s = sub.add_parser("new"); s.add_argument("type"); s.add_argument("id"); s.add_argument("title"); s.add_argument("--tags", default="")
     s = sub.add_parser("find"); s.add_argument("text", nargs="?"); s.add_argument("--type"); s.add_argument("--tag"); s.add_argument("--status")
     s = sub.add_parser("links"); s.add_argument("id")
-    s = sub.add_parser("commit"); s.add_argument("message")
+    s = sub.add_parser("commit"); s.add_argument("message"); s.add_argument("--dry-run", action="store_true")
     s = sub.add_parser("init"); s.add_argument("dir"); s.add_argument("--profile", required=True); s.add_argument("--name"); s.add_argument("--purpose")
     s.add_argument("--no-agents", action="store_true", help="do not write the pointer into AGENTS.md and CLAUDE.md")
     args = p.parse_args(argv)

@@ -52,6 +52,7 @@ sections = ["Steps", "Check", "Related"]
 [types.reference]
 description = "a fact about how something is set up now."
 sections = ["Related"]
+review_days = 60
 
 [types.decision]
 description = "why we chose something, what we rejected, how to undo it."
@@ -60,3 +61,4 @@ sections = ["Why", "Undo", "Related"]
 [types.runbook]
 description = "a procedure to repeat, with steps and a way to check it worked."
 sections = ["Steps", "Check", "Related"]
+review_days = 60

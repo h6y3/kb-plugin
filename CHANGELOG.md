@@ -3,6 +3,16 @@
 This project follows [Semantic Versioning](https://semver.org). The version is the `VERSION` line
 in `tool/kb.py`, and `package.json` carries the same number.
 
+## 1.1.0 - 2026-12-28
+
+- `commit` lists the files it takes, each marked new, changed or deleted, before it commits.
+  `commit "message" --dry-run` lints and prints that list, and commits nothing.
+- The `operations` preset asks for a new check of `reference` and `runbook` notes after 60 days,
+  because machines and services change without anyone touching the notes. A knowledge base that
+  exists already keeps its own `kb.toml`; add `review_days = 60` to those two types to get this.
+- The `kb-audit` skill compares the notes with the real thing they describe, and ends with a test in
+  which a fresh reader answers questions from the notes alone.
+
 ## 1.0.0 - 2026-12-26
 
 First release.

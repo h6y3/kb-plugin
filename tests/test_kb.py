@@ -32,9 +32,12 @@ def sh(cwd, *args):
     return subprocess.run(args, cwd=cwd, capture_output=True, text=True, check=True).stdout
 
 
-def make(d, files, profile="operations", edit=None):
+def make(d, files, profile="operations", edit=None, review=False):
+    """review=False drops the preset's review_days, so notes with a fixed date do not start to warn as time passes."""
     kb = Path(d)
     text = (PROFILES / f"{profile}.toml").read_text().replace("{name}", "Test").replace("{purpose}", "For tests.")
+    if not review:
+        text = re.sub(r"(?m)^review_days = .*\n", "", text)
     (kb / "notes").mkdir(parents=True, exist_ok=True)
     (kb / "kb.toml").write_text(edit(text) if edit else text)
     for name, body in files.items():
@@ -43,9 +46,9 @@ def make(d, files, profile="operations", edit=None):
     return kb
 
 
-def run(files, profile="operations", edit=None):
+def run(files, profile="operations", edit=None, review=False):
     with tempfile.TemporaryDirectory() as d:
-        return kb_cmd(make(d, files, profile, edit), "lint")
+        return kb_cmd(make(d, files, profile, edit, review), "lint")
 
 
 def good():
@@ -164,8 +167,8 @@ class ConfigTests(unittest.TestCase):
     def test_review_days_warns_on_old_current_notes(self):
         old = (datetime.date.today() - datetime.timedelta(days=400)).isoformat()
         f = good(); f["host-a.md"] = note("host-a", "fact", body="[[host-b]]").replace("created: 2026-12-12", "created: 2020-01-01").replace("updated: 2026-12-12", f"updated: {old}")
-        f["host-b.md"] = note("host-b", "fact", body="[[host-a]]")
-        code, out = run(f, profile="general")
+        f["host-b.md"] = note("host-b", "fact", body="[[host-a]]").replace("2026-12-12", datetime.date.today().isoformat())
+        code, out = run(f, profile="general", review=True)
         self.assertEqual(code, 0, out); self.assertIn("host-a.md:1: warning: last updated 400 days ago", out); self.assertNotIn("host-b.md:1: warning", out)
 
     def test_syntax_file_must_match_config(self):
@@ -196,6 +199,25 @@ class OldPythonTests(unittest.TestCase):
         self.assertIn('Say "hi" to `x`.\nSecond line.', kb.parse_toml_subset(extra)["local_rules"])
         with self.assertRaises(ValueError):
             kb.parse_toml_subset("when = 2026-01-01T00:00:00Z\n")
+
+
+class ReviewTests(unittest.TestCase):
+    def test_operations_asks_for_a_check_of_facts_and_procedures_after_60_days(self):
+        old = (datetime.date.today() - datetime.timedelta(days=61)).isoformat()
+        recent = (datetime.date.today() - datetime.timedelta(days=59)).isoformat()
+        def files(day):
+            f = {"start-here.md": note("start-here", "index", body="[[fact]] [[steps]] [[choice]]")}
+            f["fact.md"] = note("fact", body="[[start-here]]")
+            f["steps.md"] = note("steps", "runbook", links="- [[start-here]]\n")
+            f["choice.md"] = note("choice", "decision", links="- [[start-here]]\n")
+            return {k: v.replace("2026-12-12", day) for k, v in f.items()}
+        for day, warned in ((old, True), (recent, False)):
+            with tempfile.TemporaryDirectory() as d:
+                code, out = kb_cmd(make(d, files(day), review=True), "lint")
+                self.assertEqual(code, 0, out)
+                for name in ("fact.md", "steps.md"):
+                    self.assertEqual(any(name in ln and "days ago" in ln for ln in out.split("\n")), warned, out)
+                self.assertFalse(any("choice.md" in ln for ln in out.split("\n")), out)
 
 
 class CoversTests(unittest.TestCase):
@@ -347,6 +369,30 @@ class CommandTests(unittest.TestCase):
             self.assertIn("nothing to commit", kb_cmd(kb, "commit", "again")[1])
             (kb / "notes" / "host-a.md").write_text("broken")
             code, out = kb_cmd(kb, "commit", "bad"); self.assertEqual(code, 1); self.assertIn("nothing committed", out)
+
+    def test_commit_lists_its_files_and_dry_run_changes_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            sh(root, "git", "init", "-q"); sh(root, "git", "config", "user.name", "t"); sh(root, "git", "config", "user.email", "t@t")
+            kb = make(root / "docs" / "kb", good(), edit=lambda t: t.replace('mode = "push"', 'mode = "commit"'))
+            self.assertEqual(kb_cmd(kb, "commit", "First")[0], 0)
+            (root / "code.py").write_text("unrelated\n")
+            (kb / "notes" / "host-a.md").write_text(note("host-a", body="Changed. [[host-b]]", links="- [[host-b]] the peer\n"))
+            (kb / "README.md").write_text("x\n"); kb_cmd(kb, "commit", "Readme"); (kb / "README.md").unlink()
+            (kb / "notes" / "host-a.md").write_text(note("host-a", body="Again. [[host-b]]", links="- [[host-b]] the peer\n"))
+            (kb / "caf\u00e9 list.txt").write_text("a stray file\n")
+            before = sh(root, "git", "status", "--porcelain"), sh(root, "git", "rev-parse", "HEAD")
+            want = ["  changed  docs/kb/notes/host-a.md", "  deleted  docs/kb/README.md", "  new      docs/kb/caf\u00e9 list.txt"]
+            code, out = kb_cmd(kb, "commit", "Second", "--dry-run")
+            self.assertEqual(code, 0, out); self.assertIn("nothing committed", out); self.assertNotIn("code.py", out)
+            for line in want:
+                self.assertIn(line, out.split("\n"))
+            self.assertEqual(before, (sh(root, "git", "status", "--porcelain"), sh(root, "git", "rev-parse", "HEAD")))
+            code, out = kb_cmd(kb, "commit", "Second")
+            self.assertEqual(code, 0, out)
+            for line in want:
+                self.assertIn(line, out.split("\n"))
+            self.assertIn("nothing to commit", kb_cmd(kb, "commit", "Third", "--dry-run")[1])
 
     def test_commit_outside_git_and_with_git_off(self):
         with tempfile.TemporaryDirectory() as d:

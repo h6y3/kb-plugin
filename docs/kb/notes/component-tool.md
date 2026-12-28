@@ -4,7 +4,7 @@ title: The tool, tool/kb.py
 type: component
 status: current
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-28
 tags: [tool, linter, python]
 covers: [tool/kb.py, tests/test_kb.py]
 ---
@@ -21,7 +21,7 @@ covers: [tool/kb.py, tests/test_kb.py]
 - `load_config` rejects settings it does not know, so a misspelled key fails loudly.
 - `render_syntax` writes `SYNTAX.md`; see [[decision-write-syntax-from-config]].
 - `commit` adds and commits only paths inside the knowledge base, so it is safe inside a code
-  repo that has other changes staged.
+  repo that has other changes staged. It prints the files first, and `--dry-run` stops there.
 - `agents` writes a marked block into `AGENTS.md` and `CLAUDE.md` at the top of the project. It
   replaces its own block on a later run and leaves the rest of the file alone.
 

@@ -107,7 +107,7 @@ Presets:
 | `kb-init` skill | Sets up a knowledge base and writes the first notes. |
 | `kb-note` skill | Adds or changes notes the right way: search first, one idea per note, link both ways, lint, commit. |
 | `kb-ask` skill | Answers a question from the notes, names the notes it used, and says when the notes do not have the answer. |
-| `kb-audit` skill | Works through stale notes, drafts and duplicates, and updates the knowledge base's copy of the tool. |
+| `kb-audit` skill | Compares the notes with the real thing, works through stale notes, drafts and duplicates, tests the result on a fresh reader, and updates the knowledge base's copy of the tool. |
 | Session message | When a session starts in a project with a knowledge base, the agent is told where it is and to look there first. |
 | Lint after edit | Right after the agent edits a note, the linter runs and the agent sees that note's errors. |
 
@@ -137,7 +137,7 @@ Run these from the knowledge base folder.
 | `python3 tools/kb.py new TYPE ID "Title" --tags a,b` | Start a note with the front matter and sections its type needs. |
 | `python3 tools/kb.py find TEXT --type T --tag T --status S` | List matching notes. Every part is optional. |
 | `python3 tools/kb.py links ID` | Show what a note links to and what links to it. |
-| `python3 tools/kb.py commit "message"` | Lint, then commit only the knowledge base's files. Pushes if `kb.toml` says so. |
+| `python3 tools/kb.py commit "message"` | Lint, list the files, then commit only the knowledge base's files. Pushes if `kb.toml` says so. With `--dry-run` it stops after the list. |
 | `python3 tools/kb.py syntax` | Rewrite `SYNTAX.md` after `kb.toml` changes. |
 | `python3 tools/kb.py agents` | Write the pointer section into `AGENTS.md` and `CLAUDE.md`. |
 
